@@ -5,6 +5,7 @@
 #   Contact: filip.langer@group.one
 
 #   CHANGELOG:
+#       01.12.2026 - Added check for watch for a maps too
 #       24.11.2026 - Added deeply SSL certificates checks (collaborate with Claude AI)
 #           - Added check for watch for a lists versions (elements counter)
 #       26.09.2026 - Fixed non-funcional conditions for stats_servers (maintenance | drain)
@@ -315,12 +316,14 @@ BEGIN {
         ;;
 
         "lists_stats")
-            echo "show acl" | socat stdio unix-connect:${haproxy_stats_socket} \
-                | awk '$2 ~ /\.list\)$/ && !seen[$2]++ {
-                    f=$2; gsub(/[()]/,"",f); n=split(f,p,"/")
-                    match($0,/entry_cnt=[0-9]+/)
-                    print p[n], substr($0,RSTART+10,RLENGTH-10)
-                    }' > ${tmp_file}
+            for t in acl map; do
+                echo "show $t" | socat stdio unix-connect:${haproxy_stats_socket} \
+                    | awk -v t="$t" '$2 ~ /\.list\)$/ && !seen[$2]++ {
+                        f=$2; gsub(/[()]/,"",f); n=split(f,p,"/")
+                        match($0,/entry_cnt=[0-9]+/)
+                        print t, p[n], substr($0,RSTART+10,RLENGTH-10)
+                        }'
+            done > ${tmp_file};
         ;;
     esac;
 }
@@ -839,8 +842,8 @@ case ${1} in
             info_text="${info_text} List files elements";
 
             while IFS= read -r line; do
-                list_file=$(echo "${line}" | awk '{print $1}');
-                list_elements=$(echo "${line}" | awk '{print $2}');
+                list_file=$(echo "${line}" | awk '{print $2}');
+                list_elements=$(echo "${line}" | awk '{print $3}');
 
                 info_text="${info_text} - ${list_file} ${list_elements}";
                 result="${result} ${list_file}=${list_elements};;;0;";
