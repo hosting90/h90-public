@@ -5,6 +5,7 @@
 #   Contact: filip.langer@group.one
 
 #   CHANGELOG:
+#       04.12.2026 - Fixed missing default value for persist_mode
 #       03.11.2026 - Updated timestamp for usage multiple timestamp formats
 #       06.10.2026 - Updated timestamp for usage seconds only as optional
 #               - Added Persist mode (24h)
@@ -20,7 +21,7 @@ log_file="${1}";
 last_lines="${2}";
 strings_to_check="${3}";
 names_of_check="${4}";
-persist_mode="${5}"
+persist_mode="${5:-false}"
 persist_time=$(date -d '24 hours ago' +%s);
 output="Log file checker - file ${log_file}";
 
