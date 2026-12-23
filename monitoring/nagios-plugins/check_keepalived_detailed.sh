@@ -5,6 +5,7 @@
 #   Contact: filip.langer@group.one
 
 #   CHANGELOG:
+#       23.12.2026 - Fixed issue with multiple states in one configFile
 #       05.10.2026 - Disable state warning code for nopreempt type
 #       17.09.2026 - Added more string for checking errors
 #       16.09.2026 - First version
@@ -131,7 +132,7 @@ case ${1} in
         result="";
         end_code=0;    
 
-        if [[ "${keepalived_original_state}" == "MASTER" ]];
+        if [[ "${keepalived_original_state}" != *BACKUP* ]];
         then
             #   master server
             if [[ "$(ip a | grep "${keepalived_vip_address}" | wc -l)" -eq 0 ]];
